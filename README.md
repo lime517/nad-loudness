@@ -35,6 +35,7 @@ Human hearing loses bass and treble sensitivity at low volumes (ISO 226 / Fletch
 services:
   nad-loudness:
     image: ghcr.io/lime517/nad-loudness:latest
+    pull_policy: always
     container_name: nad-loudness
     restart: unless-stopped
     network_mode: host
@@ -75,9 +76,11 @@ x-portals:
 
 x-notes: |
   # NAD M10 DIY Loudness
-  - Dynamic bidirectional loudness compensator for BluOS / NAD M10.
-  - Uses `network_mode: host` for mDNS auto-discovery.
-  - Click **Web UI** (port `8787`) to toggle loudness, set neutral volume, reset tone to `0 dB`, or live-tune the curve.
+  Dynamic bidirectional loudness compensation for BluOS / NAD M10 players.
+
+  - **Web UI:** Click the **Web UI** button (port `8787`) to toggle loudness, set your current volume as neutral, reset tone to `0 dB`, or live-tune the curve.
+  - **Auto-Discovery:** Uses `network_mode: host` + mDNS so no static IP is required.
+  - **Updates:** Configured with `pull_policy: always` — hit **Edit → Save** (or **Stop → Start**) in TrueNAS to pull the latest image from GHCR.
 ```
 
 4. Click **Install**, then click the **Web UI** button (or browse to `http://<your-truenas-ip>:8787`).

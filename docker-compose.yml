@@ -1,0 +1,36 @@
+services:
+  nad-loudness:
+    image: ghcr.io/lime517/nad-loudness:latest
+    container_name: nad-loudness
+    restart: unless-stopped
+    # Host networking lets mDNS auto-discover the M10 by MAC address
+    # (Web UI is exposed directly on http://<truenas-ip>:8787)
+    network_mode: host
+    volumes:
+      - ./data:/data
+    environment:
+      # Optional: pin to a specific BluOS player MAC (leave empty to auto-pick first found)
+      BLUOS_MAC: ""
+      # Optional: set BLUOS_HOST only if mDNS is blocked across VLANs
+      BLUOS_HOST: ""
+      BLUOS_PORT: "11000"
+      WEB_PORT: "8787"
+      CONFIG_PATH: "/data/config.json"
+      # Neutral volume (dB) where bass & treble are 0 dB
+      REF_VOLUME_DB: "-47.0"
+      # Quiet side (below neutral): boost bass & treble
+      MIN_VOLUME_DB: "-58.0"
+      QUIET_BASS_DB: "6.0"
+      QUIET_TREBLE_DB: "3.5"
+      QUIET_EXPONENT: "0.75"
+      # Loud side (above neutral): cut bass & treble
+      MAX_VOLUME_DB: "-30.0"
+      LOUD_BASS_DB: "-6.0"
+      LOUD_TREBLE_DB: "-2.5"
+      LOUD_EXPONENT: "1.0"
+      # Wait after last volume step before updating DSP (seconds)
+      DEBOUNCE_SEC: "0.4"
+      # Auto-enable Tone Controls on startup
+      AUTO_ENABLE_TONE: "true"
+      DRY_RUN: "false"
+      LOG_LEVEL: "INFO"

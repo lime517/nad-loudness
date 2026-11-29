@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 from aiohttp import web
+
+ICON_PATH = Path(__file__).resolve().parent / "icon.svg"
 
 if TYPE_CHECKING:
     from loudness import LoudnessController
@@ -15,6 +18,7 @@ HTML_PAGE = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NAD M10 Loudness</title>
+<link rel="icon" type="image/svg+xml" href="/icon.svg">
 <style>
   :root {
     --bg: #0f1115; --card: #181c23; --border: #272d38;
@@ -248,6 +252,11 @@ def create_web_app(controller: LoudnessController) -> web.Application:
     async def handle_index(_request: web.Request) -> web.Response:
         return web.Response(text=HTML_PAGE, content_type="text/html")
 
+    async def handle_icon(_request: web.Request) -> web.Response:
+        if ICON_PATH.exists():
+            return web.Response(text=ICON_PATH.read_text(encoding="utf-8"), content_type="image/svg+xml")
+        raise web.HTTPNotFound()
+
     async def handle_state(_request: web.Request) -> web.Response:
         return web.json_response(controller.get_state_dict())
 
@@ -271,6 +280,7 @@ def create_web_app(controller: LoudnessController) -> web.Application:
         return web.json_response(controller.get_state_dict())
 
     app.router.add_get("/", handle_index)
+    app.router.add_get("/icon.svg", handle_icon)
     app.router.add_get("/api/state", handle_state)
     app.router.add_post("/api/toggle", handle_toggle)
     app.router.add_post("/api/reset-tone", handle_reset_tone)

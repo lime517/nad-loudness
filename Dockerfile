@@ -8,7 +8,7 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-COPY loudness.py webui.py discover.py probe.py ./
+COPY loudness.py webui.py discover.py probe.py icon.svg ./
 
 RUN mkdir -p /data && chown nobody:nogroup /data
 

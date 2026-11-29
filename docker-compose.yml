@@ -34,3 +34,16 @@ services:
       AUTO_ENABLE_TONE: "true"
       DRY_RUN: "false"
       LOG_LEVEL: "INFO"
+
+x-portals:
+  - host: 0.0.0.0
+    name: "Web UI"
+    path: /
+    port: 8787
+    scheme: http
+
+x-notes: |
+  # NAD M10 DIY Loudness
+  - Dynamic bidirectional loudness compensator for BluOS / NAD M10.
+  - Uses `network_mode: host` for mDNS auto-discovery by MAC address.
+  - Open the **Web UI** button (port `8787`) to toggle loudness, reset tone to `0 dB`, or live-tune the curve.

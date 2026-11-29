@@ -41,7 +41,13 @@ async def discover_bluos_player(
     result: list[DiscoveredPlayer] = []
     tasks: set[asyncio.Task[None]] = set()
 
-    aiozc = AsyncZeroconf(ip_version=IPVersion.V4Only)
+    try:
+        aiozc = AsyncZeroconf(ip_version=IPVersion.V4Only)
+    except OSError as exc:
+        # TrueNAS SCALE's avahi-daemon holds UDP 5353 exclusively; unicast mode
+        # sends mDNS queries from an ephemeral port without binding 5353.
+        log.info("mDNS port 5353 busy (%s); falling back to unicast mDNS discovery.", exc)
+        aiozc = AsyncZeroconf(ip_version=IPVersion.V4Only, unicast=True)
 
     async def _inspect_service(zc: Zeroconf, service_type: str, name: str) -> None:
         info = AsyncServiceInfo(service_type, name)

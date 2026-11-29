@@ -387,7 +387,11 @@ class LoudnessController:
         if self.active_host:
             return self.active_host, self.active_port
         log.info("Discovering BluOS player via mDNS (mac=%s)...", self.cfg.mac or "any")
-        found = await discover_bluos_player(target_mac=self.cfg.mac or None, timeout=6.0)
+        try:
+            found = await discover_bluos_player(target_mac=self.cfg.mac or None, timeout=6.0)
+        except Exception as exc:  # noqa: BLE001
+            log.warning("mDNS discovery failed (%s).", exc)
+            return None
         if found:
             self.active_host = found.host
             self.active_port = found.port
